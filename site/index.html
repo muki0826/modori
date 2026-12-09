@@ -1838,6 +1838,7 @@ const GTOPIC = Object.fromEntries(GUIDE.flatMap(g => g.topics.map(t => [t.id, {.
 const hubS = () => S.hubS || (S.hubS = {kind:'saving', term:12, sort:'base', vt:'all', q:''});
 const myStage = () => S.goal.saved >= S.goal.target ? 2 : (S.goal.saved > 0 || S.streak > 0) ? 1 : 0;
 const liveDate = () => LIVE.updated ? `${+LIVE.updated.slice(5, 7)}월 ${+LIVE.updated.slice(8, 10)}일 기준` : '';
+const liveWhy = s => LIVE.fallback && LIVE.fallback[s] === 'no-key' ? '<br>지금은 수집 키가 설정되지 않아 비어 있어요.' : '';
 function hubTabs(){
   const h = S.drawer.hub || 'map';
   return `<div class="hubtabs" role="tablist" aria-label="재테크 보기">${[['map','지도'],['rates','금리'],['live','영상·소식'],['mine','내 서랍']].map(([k, l]) => `<button type="button" role="tab" data-hub="${k}" aria-selected="${h === k}">${l}</button>`).join('')}</div>`;
@@ -1859,7 +1860,7 @@ function ratesBody(){
     <div class="rsort"><span>${list.length ? `${list.length}개 상품 · ${liveDate()}` : ''}</span><button type="button" data-action="rateSort">${H.sort === 'base' ? '기본 금리 높은 순' : '최고 금리 높은 순'}${ico('chev', 14, 2)}</button></div>
     ${list.length ? `<div class="dlist">${list.map(({p, i, r}) => `<button type="button" class="rrow" data-action="rateOpen" data-i="${i}"><span class="t"><b>${esc(p.name)}</b><span>${esc(p.co)}</span></span><span class="rr num"><b>기본 ${r[0].toFixed(2)}%</b><span>최고 ${r[1].toFixed(2)}%</span></span></button>`).join('')}</div>
       <p class="k-foot">최고 금리는 우대 조건을 모두 채웠을 때예요. 출처: 금융감독원 금융상품 한눈에. 가입은 은행에서 하고, 모도리는 상품을 권하지 않아요.</p>`
-    : `<p class="dempty">아직 가져온 금리가 없어요.<br>매일 아침 금융감독원 공시에서 가져와요.<br><a href="https://finlife.fss.or.kr" target="_blank" rel="noopener">금융상품 한눈에에서 직접 보기</a></p>`}`;
+    : `<p class="dempty">아직 가져온 금리가 없어요.<br>매일 아침 금융감독원 공시에서 가져와요.${liveWhy(H.kind)}<br><a href="https://finlife.fss.or.kr" target="_blank" rel="noopener">금융상품 한눈에에서 직접 보기</a></p>`}`;
 }
 function liveBody(){
   const H = hubS(), vs = LIVE.videos || [], ns = LIVE.news || [];
@@ -1867,7 +1868,7 @@ function liveBody(){
   const list = vs.filter(v => H.vt === 'all' || v.topic === H.vt).slice(0, 30);
   return `${tops.length ? `<div class="filters" role="group" aria-label="영상 주제"><button type="button" class="chip" data-action="liveTopic" data-k="all" aria-pressed="${H.vt === 'all'}">전체</button>${tops.map(k => `<button type="button" class="chip" data-action="liveTopic" data-k="${k}" aria-pressed="${H.vt === k}">${GTOPIC[k].title}</button>`).join('')}</div>` : ''}
     <div class="section-h pad"><h2>주제별 최근 영상</h2><span class="eyebrow num">${liveDate()}</span></div>
-    ${list.length ? `<div class="dlist">${list.map(vrow).join('')}</div>` : `<p class="dempty">아직 가져온 영상이 없어요.<br>매일 아침 주제별로 새 영상을 모아 와요.</p>`}
+    ${list.length ? `<div class="dlist">${list.map(vrow).join('')}</div>` : `<p class="dempty">아직 가져온 영상이 없어요.<br>매일 아침 주제별로 새 영상을 모아 와요.${liveWhy('videos')}</p>`}
     <div class="section-h pad"><h2>공식 소식</h2></div>
     ${ns.length ? `<div class="dlist">${ns.slice(0, 20).map(n => `<a class="vrow" href="${esc(n.link)}" target="_blank" rel="noopener"><span class="t"><b>${esc(n.title)}</b><span class="num">${esc(n.src)} · ${esc(n.date)}</span></span>${ico('chev', 16, 2)}</a>`).join('')}</div>` : `<p class="dempty">아직 가져온 소식이 없어요.</p>`}
     <p class="k-foot">영상은 유튜브에서 주제별로 검색한 결과예요. 모도리가 내용을 검증한 것은 아니니 결정 전에 공식 안내를 같이 확인해 주세요.</p>`;
